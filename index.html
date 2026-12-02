@@ -318,16 +318,28 @@ dialog{overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
 
 /* reviews */
-.reviews{padding:48px 0 8px}
-.rev-grid{display:grid;gap:14px}
-@media(min-width:760px){.rev-grid{grid-template-columns:repeat(3,1fr)}}
-.rev{margin:0;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
-.rev img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1.5px solid var(--line)}
-.rev .in{padding:14px 16px 16px}
-.rev .stars{color:#c98a00;letter-spacing:2px;font-size:16px;margin-bottom:6px}
-.rev blockquote{margin:0 0 10px}
-.rev figcaption{font-size:14px;color:var(--muted)}
+.reviews{padding:36px 0 8px}
+.rev-sum{margin:-2px 0 12px;color:var(--muted);font-weight:600}
+.rev-grid{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none}
+.rev-grid::-webkit-scrollbar{display:none}
+.rev{flex:0 0 84%;scroll-snap-align:start;display:flex;gap:10px;margin:0;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.rev-ph{flex:none;width:72px;height:72px;padding:0;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--tee);cursor:zoom-in}
+.rev-ph img{width:100%;height:100%;object-fit:cover}
+.rev .in{min-width:0;flex:1}
+.rev .stars{color:#c98a00;letter-spacing:1px;font-size:14px;line-height:1.2;margin-bottom:3px}
+.rev-t{margin:0 0 6px;font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.rev-t.open{display:block;-webkit-line-clamp:unset}
+.rev figcaption{font-size:13px;color:var(--muted)}
 .rev figcaption b{color:var(--ink)}
+@media(min-width:640px){.rev{flex-basis:44%}}
+@media(min-width:1040px){
+  .rev-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;overflow:visible;scroll-snap-type:none}
+  .rev{flex-direction:column;padding:0;overflow:hidden;gap:0}
+  .rev-ph{width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:0;border-bottom:1.5px solid var(--line)}
+  .rev .in{padding:10px 12px 12px}
+}
+.ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:14px;color:var(--muted)}
+.ask-row span{flex:1 1 100%}
 
 /* floating whatsapp */
 .wa-fab{position:fixed;right:12px;bottom:12px;z-index:15;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--wa);color:#fff;text-decoration:none;font-weight:700;font-size:15px;width:50px;height:50px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
@@ -488,6 +500,14 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
     </div>
   </section>
 
+  <section class="reviews" id="reviews" hidden>
+    <div class="wrap">
+      <h2 class="section-h" data-s="reviews_title"></h2>
+      <p class="rev-sum" id="revSummary"></p>
+      <div class="rev-grid" id="revGrid"></div>
+    </div>
+  </section>
+
   <section class="how">
     <div class="wrap">
       <div class="tag">
@@ -518,13 +538,6 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
           <a class="link-plain" id="sizeChartLink" href="#" target="_blank" rel="noopener" hidden>সাইজ চার্ট দেখুন</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="reviews" id="reviews" hidden>
-    <div class="wrap">
-      <h2 class="section-h" data-s="reviews_title"></h2>
-      <div class="rev-grid" id="revGrid"></div>
     </div>
   </section>
 
@@ -563,6 +576,11 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
         <button type="button" class="share-btn" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l4 4-1.4 1.4L13 6.8V15h-2V6.8L9.4 8.4 8 7l4-4zM5 11h3v2H7v6h10v-6h-1v-2h3v10H5V11z"/></svg>শেয়ার করুন</button>
       </div>
       <p class="share-msg" id="shareMsg" role="status"></p>
+      <div class="ask-row">
+        <span>এই ডিজাইন নিয়ে প্রশ্ন আছে? রং বা ডিজাইনে পরিবর্তন চান?</span>
+        <a class="alt-btn" id="askWa" href="#" target="_blank" rel="noopener">WhatsApp-এ জিজ্ঞেস করুন</a>
+        <button type="button" class="alt-btn" id="askMsg" hidden>Messenger</button>
+      </div>
 
       <fieldset id="gsmField"><legend>কাপড়</legend><div class="opts" id="gsmOpts"></div></fieldset>
       <fieldset><legend>কালার</legend><div class="opts" id="colorOpts"></div></fieldset>
@@ -632,6 +650,7 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
       <a class="mn-item" href="#shop" data-close>কালেকশন</a>
       <button type="button" class="mn-item" data-act="search">ডিজাইন খুঁজুন</button>
       <a class="mn-item" href="#fabric" data-close>কাপড় দেখুন</a>
+      <a class="mn-item" href="#reviews" data-close id="mnReviews" hidden>গ্রাহকদের কথা</a>
       <button type="button" class="mn-item" data-open="refDlg"><span data-s="ref_title"></span></button>
       <button type="button" class="mn-item" data-open="customDlg">পছন্দের ডিজাইন বানিয়ে নিন</button>
       <a class="mn-item" href="#faq" data-close>সাধারণ প্রশ্ন</a>
@@ -1011,12 +1030,23 @@ function renderFaq() {
 }
 
 function renderReviews() {
-  $("reviews").hidden = !S.reviews.length;
+  const n = S.reviews.length;
+  $("reviews").hidden = !n; $("mnReviews").hidden = !n;
+  if (!n) return;
+  const rated = S.reviews.map(r => Math.round(num(r.rating, 0))).filter(x => x >= 1 && x <= 5);
+  const avg = rated.length ? (rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1) : "";
+  $("revSummary").textContent = `${n}জন গ্রাহকের মতামত` + (avg ? ` · ★ ${avg} (${rated.length}টি রেটিং)` : "");
   $("revGrid").innerHTML = S.reviews.map(r => {
-    const n = Math.max(0, Math.min(5, Math.round(num(r.rating, 0))));
-    return `<figure class="rev">${r.photo ? `<img loading="lazy" src="${esc(opt(r.photo, 600))}" alt="${esc(r.name)}-এর পাঠানো ছবি">` : ""}<div class="in">${n ? `<div class="stars" role="img" aria-label="${n} স্টার">${"★".repeat(n)}</div>` : ""}<blockquote>${esc(r.text)}</blockquote><figcaption><b>${esc(r.name)}</b>${r.place ? ` · ${esc(r.place)}` : ""}</figcaption></div></figure>`;
+    const k = Math.max(0, Math.min(5, Math.round(num(r.rating, 0))));
+    const ph = /^https?:/i.test(r.photo || "") ? `<button type="button" class="rev-ph" data-zoom="${esc(r.photo)}" aria-label="ছবি বড় করে দেখুন"><img loading="lazy" decoding="async" src="${esc(opt(r.photo, 300))}" alt=""></button>` : "";
+    return `<figure class="rev">${ph}<div class="in">${k ? `<div class="stars" role="img" aria-label="${k} স্টার">${"★".repeat(k)}</div>` : ""}<blockquote class="rev-t">${esc(r.text)}</blockquote><figcaption><b>${esc(r.name)}</b>${r.place ? ` · ${esc(r.place)}` : ""}</figcaption></div></figure>`;
   }).join("");
 }
+$("revGrid").addEventListener("click", e => {
+  const z = e.target.closest("[data-zoom]");
+  if (z) { $("imgBig").src = opt(z.dataset.zoom, 1400); $("imgDlg").showModal(); return; }
+  const t = e.target.closest(".rev-t"); if (t) t.classList.toggle("open");
+});
 
 function renderHero() {
   const b = $("heroCard"), st = S.settings, img = String(st.hero_image || "").trim();
@@ -1360,7 +1390,14 @@ $("relAll").addEventListener("click", () => {
   $("shop").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
 });
 
+function askText(d) { return `হ্যালো TWISTURE, "${d.name}" ডিজাইনটা নিয়ে জানতে চাই।\nলিংক: ${designLink(d)}\n\nআমার প্রশ্ন বা পরিবর্তন:`; }
+$("askMsg").addEventListener("click", () => {
+  const d = S.current, b = messengerBase(); if (!d || !b) return;
+  window.open(`${b}${b.includes("?") ? "&" : "?"}text=${encodeURIComponent(askText(d))}`, "_blank", "noopener");
+});
+
 function openSheet(d) {
+  $("askWa").href = waLink(askText(d)); $("askMsg").hidden = !messengerBase();
   S.code = null; $("codeInput").value = ""; $("codeMsg").textContent = ""; $("codeMsg").className = "code-msg"; $("codeBox").open = false; $("codeBox").hidden = !list(d.code).length;
   $("shareMsg").textContent = ""; S.current = d; S.qty = 1; S.color = ""; S.size = ""; S.area = ""; S.media = ""; S.stageKey = "";
   S.fabs = fabricsFor(d);
